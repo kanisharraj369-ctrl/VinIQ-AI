@@ -70,11 +70,12 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header className="sticky top-0 z-50 bg-[#04140e]/95 backdrop-blur-xl border-b border-emerald-900/30 shadow-[0_4px_25px_rgba(0,0,0,0.5)]">
       {/* Top Banner with Brand Identity */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex flex-wrap items-center justify-between gap-3 py-3 xl:flex-nowrap xl:py-0 xl:min-h-16">
           {/* Logo & Tagline */}
           <div className="flex items-center gap-3">
             <button
               onClick={() => onSelectTab("tutor")}
+              aria-label="Vyniq Education home"
               className="flex items-center gap-3 text-left focus:outline-none cursor-pointer"
             >
               <VyniqLogo size="md" subtitle="TECHNOLOGIES" variant="horizontal" />
@@ -90,21 +91,23 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Right Controls: Class, Subject, Neuro Level, User Auth */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2 xl:flex-nowrap xl:flex-initial xl:gap-3">
             {/* Class Switcher Pills */}
             <div className="flex rounded-full bg-[#081e15] p-1 border border-emerald-500/25 backdrop-blur-md">
               {(["Class 10", "Class 12"] as ClassLevel[]).map((c) => (
                 <button
                   key={c}
+                  type="button"
+                  aria-pressed={currentClass === c}
                   onClick={() => {
                     onSelectClass(c);
                     const newSubs = SUBJECTS_DATA.filter((s) => s.classLevel === c);
                     if (newSubs.length > 0) onSelectSubject(newSubs[0].id);
                   }}
-                  className={`px-3 py-1 text-xs font-semibold rounded-full transition-all duration-200 ${
+                  className={`min-h-10 px-3 py-1 text-xs font-semibold rounded-full transition-all duration-200 ${
                     currentClass === c
                       ? "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-[0_0_12px_rgba(16,185,129,0.4)]"
-                      : "text-slate-400 hover:text-slate-200"
+                      : "text-slate-300 hover:text-white"
                   }`}
                 >
                   {c}
@@ -118,7 +121,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-label="Select Subject"
                 value={currentSubjectId}
                 onChange={(e) => onSelectSubject(e.target.value as SubjectId)}
-                className="bg-[#081e15] border border-emerald-500/25 text-slate-200 text-xs rounded-full px-3.5 py-1.5 font-medium pr-8 focus:outline-none focus:border-emerald-400 cursor-pointer appearance-none shadow-sm hover:border-emerald-400/50 transition-colors"
+                className="min-h-10 max-w-[48vw] bg-[#081e15] border border-emerald-500/25 text-slate-200 text-xs rounded-full px-3.5 py-1.5 font-medium pr-8 focus:outline-none focus:border-red-400 cursor-pointer appearance-none shadow-sm hover:border-red-400/50 transition-colors"
               >
                 {currentSubjects.map((s) => (
                   <option key={s.id} value={s.id} className="bg-[#05140d] text-slate-200">
@@ -166,7 +169,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   onClick={logout}
                   title="Sign Out"
-                  className="text-slate-400 hover:text-rose-400 transition ml-1 p-0.5 cursor-pointer"
+                  aria-label="Sign out"
+                  className="text-slate-300 hover:text-rose-300 transition ml-1 p-0.5 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
@@ -174,7 +178,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             ) : (
               <button
                 onClick={() => onSelectTab("login")}
-                className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-[0_0_12px_rgba(16,185,129,0.35)] transition flex items-center gap-1.5 hover:scale-105 active:scale-95 cursor-pointer"
+                className="min-h-10 px-3.5 py-1.5 rounded-full bg-[#e0231c] hover:bg-[#f13b32] text-white font-bold text-xs shadow-[0_4px_14px_rgba(224,35,28,0.2)] transition flex items-center gap-1.5 hover:scale-105 active:scale-95 cursor-pointer"
               >
                 <User className="w-3.5 h-3.5" />
                 <span>Sign In</span>
@@ -184,7 +188,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Tab Navigation with Animated Indicator */}
-        <nav className="flex space-x-1 overflow-x-auto pb-2 scrollbar-none border-t border-emerald-950/60 pt-2">
+        <nav aria-label="Main navigation" className="-mx-1 flex min-w-0 space-x-1 overflow-x-auto overscroll-x-contain pb-2 pt-2 border-t border-emerald-950/60 scrollbar-none sm:mx-0">
           {navTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -192,27 +196,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-full whitespace-nowrap transition-all duration-200 cursor-pointer ${
+                aria-current={isActive ? "page" : undefined}
+                className={`relative isolate flex min-h-11 shrink-0 items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-full whitespace-nowrap transition-all duration-200 cursor-pointer ${
                   isActive
                     ? "text-white font-bold"
-                    : "text-slate-400 hover:text-slate-200 hover:bg-emerald-950/40"
+                    : "text-slate-300 hover:text-white hover:bg-emerald-950/40"
                 }`}
               >
                 {isActive && (
                   <motion.div
                     layoutId="activeNavTab"
-                    className="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-900/90 to-teal-900/90 border border-emerald-400/40 shadow-[0_0_15px_rgba(16,185,129,0.3)] -z-10"
+                    className="absolute inset-0 z-0 rounded-full bg-[#3b1715] border border-red-400/40 shadow-[0_4px_14px_rgba(0,0,0,0.24)]"
                     transition={{ type: "spring", stiffness: 380, damping: 30 }}
                   />
                 )}
-                <Icon className={`w-4 h-4 ${isActive ? "text-emerald-300" : "text-slate-400"}`} />
-                <span>{tab.label}</span>
+                <Icon className={`relative z-10 w-4 h-4 ${isActive ? "text-red-300" : "text-slate-300"}`} />
+                <span className="relative z-10">{tab.label}</span>
                 {tab.badge && (
                   <span
-                    className={`text-[9px] px-2 py-0.5 rounded-full font-mono ${
+                    className={`relative z-10 hidden lg:inline-flex text-[9px] px-2 py-0.5 rounded-full font-mono ${
                       isActive
-                        ? "bg-emerald-950 text-emerald-200 border border-emerald-500/50 shadow-[0_0_8px_rgba(16,185,129,0.2)]"
-                        : "bg-slate-900 text-slate-400 border border-slate-800"
+                        ? "bg-[#2d1412] text-red-200 border border-red-500/40 shadow-[0_0_8px_rgba(224,35,28,0.15)]"
+                        : "bg-slate-900 text-slate-300 border border-slate-800"
                     }`}
                   >
                     {tab.badge}

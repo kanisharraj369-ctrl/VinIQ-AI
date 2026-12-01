@@ -13,17 +13,25 @@ export const HeroCosmicGlobe: React.FC<HeroEcoCanvasProps> = ({ className = "" }
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId: number;
-    let width = (canvas.width = canvas.parentElement?.clientWidth || window.innerWidth);
-    let height = (canvas.height = canvas.parentElement?.clientHeight || 500);
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let animationFrameId: number | null = null;
+    let width = canvas.parentElement?.clientWidth || window.innerWidth;
+    let height = canvas.parentElement?.clientHeight || 500;
+    let isVisible = document.visibilityState === "visible";
+    let isIntersecting = true;
 
     const handleResize = () => {
       if (!canvas || !canvas.parentElement) return;
-      width = canvas.width = canvas.parentElement.clientWidth;
-      height = canvas.height = canvas.parentElement.clientHeight;
+      const bounds = canvas.parentElement.getBoundingClientRect();
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = bounds.width;
+      height = bounds.height;
+      canvas.width = Math.round(width * pixelRatio);
+      canvas.height = Math.round(height * pixelRatio);
+      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     };
 
-    window.addEventListener("resize", handleResize);
+    handleResize();
 
     // Mouse coordinates for gentle interactive breeze effect
     let mouseX = width / 2;
@@ -53,9 +61,11 @@ export const HeroCosmicGlobe: React.FC<HeroEcoCanvasProps> = ({ className = "" }
     }));
 
     let step = 0;
+    const shouldAnimate = () =>
+      !motionPreference.matches && isVisible && isIntersecting;
 
     const render = () => {
-      step += 0.008;
+      if (shouldAnimate()) step += 0.008;
       mouseX += (targetMouseX - mouseX) * 0.03;
       mouseY += (targetMouseY - mouseY) * 0.03;
 
@@ -78,7 +88,7 @@ export const HeroCosmicGlobe: React.FC<HeroEcoCanvasProps> = ({ className = "" }
         height * 0.5,
         Math.max(width, height) * 0.65
       );
-      auraGrad.addColorStop(0, "rgba(16, 185, 129, 0.12)");
+      auraGrad.addColorStop(0, "rgba(224, 35, 28, 0.12)");
       auraGrad.addColorStop(0.4, "rgba(5, 150, 105, 0.06)");
       auraGrad.addColorStop(0.8, "rgba(4, 120, 87, 0.02)");
       auraGrad.addColorStop(1, "rgba(4, 18, 13, 0)");
@@ -90,9 +100,9 @@ export const HeroCosmicGlobe: React.FC<HeroEcoCanvasProps> = ({ className = "" }
       const baseFreqs = [0.002, 0.0035, 0.0018];
       const amplitudes = [35, 25, 45];
       const colors = [
-        "rgba(52, 211, 153, 0.35)", // Mint
-        "rgba(16, 185, 129, 0.25)", // Emerald
-        "rgba(167, 243, 208, 0.18)", // Soft Sage
+        "rgba(255, 113, 106, 0.3)",
+        "rgba(16, 185, 129, 0.22)",
+        "rgba(167, 243, 208, 0.16)",
       ];
 
       for (let w = 0; w < waveCount; w++) {
@@ -121,9 +131,11 @@ export const HeroCosmicGlobe: React.FC<HeroEcoCanvasProps> = ({ className = "" }
 
       // Interconnected Knowledge Nodes & Connections (Clean and uncluttered)
       nodes.forEach((node, i) => {
-        node.x += node.vx;
-        node.y += node.vy;
-        node.phase += node.pulseSpeed;
+        if (shouldAnimate()) {
+          node.x += node.vx;
+          node.y += node.vy;
+          node.phase += node.pulseSpeed;
+        }
 
         // Wrap around gently
         if (node.x < 0) node.x = width;
@@ -169,16 +181,68 @@ export const HeroCosmicGlobe: React.FC<HeroEcoCanvasProps> = ({ className = "" }
       bottomFade.addColorStop(1, "#05140d");
       ctx.fillStyle = bottomFade;
       ctx.fillRect(0, height - 80, width, 80);
-
-      animationFrameId = requestAnimationFrame(render);
+      if (shouldAnimate()) {
+        animationFrameId = requestAnimationFrame(render);
+      }
     };
 
-    animationFrameId = requestAnimationFrame(render);
+    const stop = () => {
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    };
+
+    const start = () => {
+      if (shouldAnimate() && animationFrameId === null) {
+        animationFrameId = requestAnimationFrame(render);
+      } else if (!shouldAnimate()) {
+        render();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      isVisible = document.visibilityState === "visible";
+      if (isVisible) start();
+      else stop();
+    };
+
+    const handleMotionChange = () => {
+      if (motionPreference.matches) {
+        stop();
+        render();
+      } else {
+        start();
+      }
+    };
+
+    let intersectionObserver: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      intersectionObserver = new IntersectionObserver(([entry]) => {
+        isIntersecting = entry.isIntersecting;
+        if (isIntersecting) start();
+        else stop();
+      });
+      intersectionObserver.observe(canvas);
+    }
+
+    const handleResizeAndRedraw = () => {
+      handleResize();
+      if (!shouldAnimate() && animationFrameId === null) render();
+    };
+
+    window.addEventListener("resize", handleResizeAndRedraw);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    motionPreference.addEventListener("change", handleMotionChange);
+    start();
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", handleResizeAndRedraw);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      motionPreference.removeEventListener("change", handleMotionChange);
+      intersectionObserver?.disconnect();
       window.removeEventListener("mousemove", handleMouseMove);
-      cancelAnimationFrame(animationFrameId);
+      stop();
     };
   }, []);
 

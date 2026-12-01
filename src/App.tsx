@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, MotionConfig, useReducedMotion } from "motion/react";
 import { Sparkles, ChevronUp, ChevronDown, Lock, CreditCard, UserCheck, ShieldAlert } from "lucide-react";
 import { ClassLevel, SubjectId, NeuroLevel, WeaknessItem, SpacedRevisionItem, EvaluationResult } from "./types";
 import { SUBJECTS_DATA, INITIAL_WEAKNESSES, INITIAL_SPACED_REVISIONS } from "./data/curriculumData";
@@ -21,6 +21,7 @@ import { ADMIN_EMAIL } from "./data/authData";
 
 export function App() {
   const { currentUser, isAdmin, isAllowed } = useAuth();
+  const prefersReducedMotion = useReducedMotion();
   const [currentClass, setCurrentClass] = useState<ClassLevel>("Class 12");
   const [currentSubjectId, setCurrentSubjectId] = useState<SubjectId>("c12-accountancy");
   const [activeTab, setActiveTab] = useState<string>("tutor");
@@ -98,7 +99,8 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#05140d] text-slate-100 flex flex-col font-sans selection:bg-emerald-500/30 selection:text-emerald-200">
+    <MotionConfig reducedMotion="user">
+    <div className="app-shell min-h-screen bg-transparent text-slate-100 flex flex-col font-sans selection:bg-red-500/30 selection:text-red-100">
       {/* Top Universal Navbar */}
       <Navbar
         currentClass={currentClass}
@@ -115,10 +117,10 @@ export function App() {
       <AnimatePresence>
         {showHeroBanner && activeTab !== "login" && activeTab !== "admin" && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.35 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.35 }}
           >
             <HeroSection
               currentClass={currentClass}
@@ -142,7 +144,7 @@ export function App() {
         <div className="max-w-7xl mx-auto px-4 w-full flex justify-end pt-2 pb-1">
           <button
             onClick={() => setShowHeroBanner((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#092218]/80 border border-emerald-500/20 text-slate-400 hover:text-emerald-300 hover:border-emerald-400/40 text-[11px] font-medium transition-all backdrop-blur-sm shadow-sm"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3 py-2 rounded-full bg-[#092218]/80 border border-emerald-500/20 text-slate-300 hover:text-white hover:border-red-400/50 text-[11px] font-medium transition-all backdrop-blur-sm shadow-sm"
           >
             <Sparkles className="w-3 h-3 text-emerald-400" />
             <span>{showHeroBanner ? "Hide Academic Overview" : "Show Academic Overview"}</span>
@@ -163,7 +165,7 @@ export function App() {
                     ? "Subscription Pending Admin Approval"
                     : "Account Access Restricted"}
                 </p>
-                <p className="text-amber-200/80 text-[11px] mt-0.5">
+                <p className="text-amber-100 text-[11px] mt-0.5">
                   {currentUser.subscriptionStatus === "pending_approval"
                     ? `Admin (${ADMIN_EMAIL}) will verify your payment and activate full access.`
                     : "Please subscribe to an affordable CBSE plan to continue using AI tools."}
@@ -185,10 +187,10 @@ export function App() {
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 6 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
           >
             {activeTab === "login" && (
               <LoginPage
@@ -302,8 +304,8 @@ export function App() {
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <VyniqLogo size="xs" subtitle="TECHNOLOGIES" variant="horizontal" />
-            <span className="text-emerald-800 hidden sm:inline">•</span>
-            <span className="hidden sm:inline text-slate-400">Chief Academic Evaluator & AI Neuro-Tutor</span>
+            <span className="text-emerald-700 hidden sm:inline">•</span>
+            <span className="hidden sm:inline text-slate-300">Chief Academic Evaluator & AI Neuro-Tutor</span>
           </div>
           <div className="text-emerald-400 font-mono text-[11px] flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
@@ -312,6 +314,7 @@ export function App() {
         </div>
       </footer>
     </div>
+    </MotionConfig>
   );
 }
 
